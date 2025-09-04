@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/x-icon" href="image/favicon.ico">
+<title>Clean the Park! 🌳🗑️</title>
+<style>
+  :root{
+    --bg-1:#0b1020; 
+    --bg-2:#0d1b2a; 
+    --bg-3:#16223a;
+    --brand-1:#6ae3ff; 
+    --brand-2:#9d7dff; 
+    --accent:#8ef49c;
+    --muted:#8aa0bf; 
+    --card:rgba(255,255,255,0.06); 
+    --glass:rgba(255,255,255,0.08);
+    --shadow:0 10px 30px rgba(0,0,0,0.45); 
+    --ring:0 0 0 2px rgba(154,119,255,0.18);
+    --radius:16px; 
+    --speed:.35s; 
+    --text-1:#e8f1ff; 
+    --text-2:#b7c4dd;
+  }
+
+  *,*::before,*::after{
+  box-sizing:border-box;
+}
+  html,body{height:100%;
+  margin:0;
+  font-family:Inter,system-ui,Segoe UI,Roboto,Arial;
+  background:linear-gradient(145deg,var(--bg-1),var(--bg-2) 45%,var(--bg-3));
+  color:var(--text-1);
+   overflow:hidden}
+  body{touch-action:manipulation}
+
+  /* Shell */
+  .wrap{position:relative;
+   height:100dvh;
+   width:100vw;
+   display:grid;
+   place-items:center;
+   padding:clamp(12px,2vmin,24px)
+}
+  .orbs{pointer-events:none;
+    position:absolute;
+    inset:-15vmax;
+    filter:blur(60px) saturate(120%);
+    mix-blend-mode:screen;
+    opacity:.75}
+  .orb{
+    position:absolute;
+    border-radius:50%;
+    width:45vmax;
+    height:45vmax;
+    background:radial-gradient(circle at 30% 30%,var(--brand-2),transparent 60%),radial-gradient(circle at 70% 70%,var(--brand-1),transparent 65%);
+    animation:float 14s ease-in-out infinite}
+  .orb.o2{
+    left:55%;
+    top:10%;
+    transform:scale(.7);
+    animation-duration:18s}.orb.o3{left:-10%;
+    bottom:-5%;
+    transform:scale(.9);
+    animation-duration:22s}
+  @keyframes float{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(2.5rem,-1.5rem,0) scale(1.03)}}
+
+  /* Header + top controls */
+  header{
+    position:absolute;
+    top:12px;
+    left:12px;
+    right:12px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    justify-content:space-between;
+    z-index:8;
+}
+  h1{
+    margin:0;
+    font-weight:800;
+    letter-spacing:.3px;
+    text-shadow:0 2px 16px rgba(0,0,0,.6);
+    background:linear-gradient(90deg,var(--brand-1),var(--brand-2));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    font-size:clamp(18px,3.6vmin,28px);
+}
+  .header-center{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+}
+  .instruction-pill{background:var(--glass);
+  padding:8px 14px;
+  border-radius:999px;
+  color:var(--text-2);
+  font-size:13px;
+  border:1px solid rgba(255,255,255,.06);
+  backdrop-filter:blur(6px);
+}
+  .badges{
+    display:flex;
+    gap:8px;
+    align-items:center;
+}
+  .pill{
+    background:var(--glass);
+    border-radius:12px;
+    padding:8px 12px;
+    color:var(--text-2);
+    font-size:14px;
+    border:1px solid rgba(255,255,255,.08);
+}
+  #level{
+    color:var(--accent);
+    font-weight:700;
+}
+  .recycled{
+    font-weight:700;
+    color:var(--brand-1);
+    margin-left:8px;
+}
+
+  /* Arena */
+  .arena{
+    position:relative;
+    width:min(1100px,92vw);
+    height:min(64vh,66dvh);
+    margin-top: 3.5rem;
+    border-radius:var(--radius);
+    background:radial-gradient(100% 100% at 0% 0%,rgba(106,227,255,.08),
+    transparent 60%),radial-gradient(100% 100% at 100% 100%,rgba(157,125,255,.08),transparent 60%),var(--card);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,.08);
+    backdrop-filter:blur(4px);
+    z-index:2;
+}
+  .ground{
+    position:absolute;
+    inset:auto 0 0 0;
+    height:36%;
+    background:radial-gradient(60% 80% at 50% 0%,rgba(142,244,156,.2),
+    transparent 70%),linear-gradient(to top,rgba(30,60,50,.45),transparent 65%);
+    mix-blend-mode:screen;
+    pointer-events:none;
+}
+
+  /* Bin */
+  #bin{
+    position:absolute;
+    right:clamp(12px,2vmin,24px);
+    bottom:clamp(12px,2vmin,24px);
+    width:clamp(64px,9vmin,96px);
+    height:clamp(64px,9vmin,96px);
+    display:grid;
+    place-items:center;
+    border-radius:18px;
+    background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.04));
+    border:1px solid rgba(255,255,255,.18);
+    box-shadow:var(--shadow);
+    font-size:clamp(28px,4.6vmin,42px);
+    user-select:none;
+    transition:transform var(--speed),filter var(--speed),box-shadow var(--speed);
+    will-change:transform,filter;
+    filter:drop-shadow(0 12px 20px rgba(0,0,0,.35));
+    z-index:6;
+}
+  #bin.bin-ready{
+    box-shadow:var(--shadow),var(--ring);
+}
+  #bin.bin-pop{
+    transform:scale(1.08);
+    filter:drop-shadow(0 18px 30px rgba(0,0,0,.45))}
+
+  /* Trash */
+  .trash{
+    position:absolute;
+    cursor:grab;
+    user-select:none;
+    touch-action:none;
+    transform-origin:center;
+    transition:transform 140ms ease,opacity 200ms ease;
+    will-change:transform,opacity,left,top;
+    filter:drop-shadow(0 6px 12px rgba(0,0,0,.45));
+    mix-blend-mode:normal;
+    z-index:4;
+}
+  .trash:active{
+    cursor:grabbing;
+}
+  .trash.wiggle{
+    animation:wiggle .6s ease-in-out infinite;
+}
+  .trash.hurt{animation:hurt .38s ease-in-out 1;
+}
+  @keyframes wiggle{
+    0%,100%{transform:rotate(-2deg) translateY(0)}50%{transform:rotate(2deg) translateY(-1.5px)
+    }
+  }
+  @keyframes hurt{
+    0%{filter:drop-shadow(0 0 0 rgba(255,94,126,0));
+    transform:scale(1)}50%{filter:drop-shadow(0 0 18px rgba(255,94,126,.8));
+    transform:scale(1.15)}100%{filter:drop-shadow(0 0 0 rgba(255,94,126,0));
+    transform:scale(1)
+  }
+}
+
+  /* Paw */
+  .paw{
+    position:absolute;
+    left:50%;
+    top:55%;
+    translate:-50% -50%;
+    font-size:clamp(44px,7vmin,72px);
+    opacity:0;
+    pointer-events:none;
+    filter:drop-shadow(0 10px 24px rgba(0,0,0,.45));
+    animation:paw .95s ease-out 1;
+}
+  @keyframes paw{0%{opacity:0;
+    transform:scale(.6) rotate(-20deg)}30%{opacity:1;
+    transform:scale(1.05) rotate(6deg)}100%{opacity:0;
+    transform:scale(.6) rotate(14deg)}}
+
+  /* Modal start */
+  .overlay{
+    position:fixed;
+    inset:0;
+    background:linear-gradient(180deg,rgba(2,6,23,.7),rgba(2,6,23,.85));
+    display:grid;
+    place-items:center;
+    z-index:20;
+}
+  .modal{
+    background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.02));
+    border:1px solid rgba(255,255,255,.06);
+    padding:20px 22px;
+    border-radius:14px;
+    max-width:min(540px,92vw);
+    text-align:center;
+    color:var(--text-2);
+    box-shadow:var(--shadow);
+    backdrop-filter:blur(6px)}
+
+  .modal h2{
+    margin:0 0 8px 0;
+    color:var(--text-1)}
+
+  .modal p{
+    margin:6px 0 12px 0;
+    font-size:15px;
+}
+  .btn{
+    display:inline-block;
+    background:linear-gradient(90deg,var(--brand-1),var(--brand-2));
+    color:#061022;
+    padding:10px 16px;
+    border-radius:10px;
+    font-weight:700;
+    border:none;
+    cursor:pointer;
+}
+  .hint{
+    font-size:13px;
+    color:var(--muted);
+    margin-top:8px;
+}
+/* Smooth fly-to-bin animation */
+.trash.fly-to-bin {
+  transition: left 0.6s ease, top 0.6s ease, transform 0.6s ease, opacity 0.6s ease;
+}
+
+  /* small screen tweaks */
+  @media(max-width:720px){
+    #bin{width:72px;
+        height:72px;
+    }
+    .modal
+    {padding:14px;
+    }
+    .header-center{
+        gap:4px;
+    }
+        .instruction-pill{
+            font-size:12px;
+    }
+}
+  @media(max-width:480px){
+    header{
+    flex-direction:column;
+    align-items:flex-start;
+    gap:8px;
+    }
+    .arena
+    {height:62dvh;
+ }
+}
+</style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <div class="orbs" aria-hidden="true">
+      <div class="orb o1"></div>
+      <div class="orb o2"></div>
+      <div class="orb o3"></div>
+    </div>
+
+    <header>
+      <h1>Clean the Park! 🌳🗑️</h1>
+
+      <!-- center instructions -->
+      <div class="header-center" aria-hidden="false">
+        <div class="instruction-pill" id="howtoplay">How to play: Drag trash into 🗑️ • Trash escape when you get close</div>
+      </div>
+
+      <div class="badges" aria-hidden="false">
+        <div class="pill">Level <span id="level">1</span></div>
+        <div class="pill">Recycled <span id="recycled" class="recycled">0/0</span></div>
+      </div>
+    </header>
+
+    <main class="arena" id="arena" aria-label="Park play area" role="application">
+      <div class="ground" aria-hidden="true"></div>
+      <div id="bin" aria-label="Trash bin" title="Drop trash here">🗑️</div>
+    </main>
+     <div id="message"></div>
+  </div>
+
+  <!-- start modal -->
+  <div class="overlay" id="overlay">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="start-title">
+      <h2 id="start-title">Ready to Clean the Park?</h2>
+      <p>Click <strong>Start</strong> or press <kbd>Space</kbd> to begin.</p>
+      <p><strong>Tip:</strong> Press <kbd>C</kbd> to vacuum the nearest trash into the bin if you get stuck (cheat).</p>
+      <div>
+        <button class="btn" id="start-btn">Start Game</button>
+      </div>
+      <div class="hint">Drag items with mouse or touch. Clean every item shown to level up.</div>
+    </div>
+  </div>
+
+  <!-- Audio -->
+  <audio id="sfx-catch" src="sounds/catch.mp3" preload="auto"></audio>
+  <audio id="sfx-pop"   src="sounds/pop.mp3" preload="auto"></audio>
+  <audio id="music"     src="sounds/bg-loop.mp3" preload="auto" loop></audio>
+
+<script>
+(() => {
+  /* elements */
+  const arena = document.getElementById('arena');
+  const bin = document.getElementById('bin');
+  const levelEl = document.getElementById('level');
+  const recycledEl = document.getElementById('recycled');
+  const messageEl = document.getElementById('howtoplay');
+
+  const music = document.getElementById('music');
+  const sfxCatch = document.getElementById('sfx-catch');
+  const sfxPop = document.getElementById('sfx-pop');
+
+  const overlay = document.getElementById('overlay');
+  const startBtn = document.getElementById('start-btn');
+
+  /* game state */
+  const trashTypes = ["🍌","🍕","💩","🥑","🤡","🍟","🥤","🍬","🧻","🦴"];
+  let level = 1;
+  const baseTrashCount = 3;
+  let alive = new Set();
+  let dragging = null;         // {el, dx, dy}
+  let startedMusic = false;
+  let chaosTimer = 0;
+  let escapeRadius = 120;
+  const fleeStrength = 8;
+  let wiggleChance = 0.05;
+  let chaosEveryMs = 8500;
+
+  // level counters
+  let levelTotal = 0;
+  let recycledCount = 0;
+
+  /* helpers */
+  const rand = (min, max) => Math.random() * (max - min) + min;
+  const randInt = (min, max) => Math.floor(rand(min, max + 1));
+  const bounds = () => arena.getBoundingClientRect();
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  function setMessage(text) {
+    messageEl.textContent = text;
+  }
+
+  function updateRecycledDisplay() {
+    recycledEl.textContent = `${recycledCount}/${levelTotal}`;
+  }
+
+  /* start / modal */
+  function startGame() {
+    overlay.style.display = 'none';
+    tryStartMusic();
+    setMessage(`Level ${level}: Clean all the trash!`);
+    startLevel(1);
+  }
+  startBtn.addEventListener('click', startGame);
+  window.addEventListener('keydown', (e) => {
+    if (overlay.style.display !== 'none') {
+      if (e.code === 'Space') startGame();
+    }
+    // C cheat: vacuum nearest trash to bin
+    if (e.key.toLowerCase() === 'c') {
+      vacuumNearestToBin();
+      showTempMessage('Vacuumed nearest trash! (Cheat)', 1000);
+    }
+  });
+
+  /* audio gate */
+  function tryStartMusic() {
+    if (startedMusic) return;
+    startedMusic = true;
+    music.volume = 0.55;
+    music.play().catch(()=>{});
+  }
+  window.addEventListener('pointerdown', tryStartMusic, { once: true });
+
+  /* create trash & clear any previous first */
+  function removeAllTrash() {
+    [...alive].forEach(el => {
+      if (el.parentNode) el.parentNode.removeChild(el);
+      alive.delete(el);
+    });
+  }
+
+  function createTrash(num) {
+    // spawn 'num' fresh trash
+    const B = bounds();
+    for (let i = 0; i < num; i++) {
+      const el = document.createElement('div');
+      el.className = 'trash wiggle';
+      el.textContent = trashTypes[randInt(0, trashTypes.length - 1)];
+
+      const baseSize = clamp(40 - (level - 1) * 4, 20, 40);
+      const sizeJitter = rand(-4, 6);
+      el.style.fontSize = `${baseSize + sizeJitter}px`;
+
+      const x = rand(12, Math.max(12, B.width - 80));
+      const y = rand(12, Math.max(12, B.height - 120));
+      el.style.left = `${x}px`;
+      el.style.top  = `${y}px`;
+
+      el.dataset.vx = rand(-1.2, 1.2).toFixed(3);
+      el.dataset.vy = rand(-0.6, 0.6).toFixed(3);
+
+      // only trash elements have pointerdown for dragging
+      el.addEventListener('pointerdown', onGrab);
+      el.addEventListener('click', (e) => {
+        e.stopPropagation(); 
+        collect(el);
+      });
+
+      arena.appendChild(el);
+      alive.add(el);
+
+      // pop-in
+      el.style.opacity = '0';
+      el.style.transform = 'scale(0.6)';
+      requestAnimationFrame(() => {
+        el.style.opacity = '1';
+        el.style.transform = 'scale(1)';
+      });
+    }
+  }
+
+  /* drag & drop */
+  function onGrab(e) {
+    if (!startedMusic) tryStartMusic();
+    const el = e.currentTarget;
+    el.setPointerCapture(e.pointerId);
+    const rect = el.getBoundingClientRect();
+    const A = bounds();
+    dragging = {
+      el,
+      dx: e.clientX - rect.left,
+      dy: e.clientY - rect.top
+    };
+    el.style.zIndex = 20;
+    el.classList.remove('wiggle');
+    sfxPop.currentTime = 0; sfxPop.play().catch(()=>{});
+    e.preventDefault();
+  }
+
+  function onMove(e) {
+    if (!dragging) return;
+    const A = bounds();
+    const {el, dx, dy} = dragging;
+    const nx = clamp(e.clientX - A.left - dx, 0, A.width - el.offsetWidth);
+    const ny = clamp(e.clientY - A.top - dy, 0, A.height - el.offsetHeight);
+    el.style.left = nx + 'px';
+    el.style.top  = ny + 'px';
+
+    if (overlaps(el, bin)) bin.classList.add('bin-ready');
+    else bin.classList.remove('bin-ready');
+  }
+
+  function onRelease(e) {
+    if (!dragging) return;
+    const { el } = dragging;
+    if (overlaps(el, bin)) {
+      collect(el);
+    } else {
+      if (Math.random() < 0.6) el.classList.add('wiggle');
+      el.style.zIndex = 4;
+    }
+    bin.classList.remove('bin-ready');
+    dragging = null;
+  }
+
+  function overlaps(a,b) {
+    const ra = a.getBoundingClientRect();
+    const rb = b.getBoundingClientRect();
+    const pad = 8;
+    return !(ra.right < rb.left + pad || ra.left > rb.right - pad || ra.bottom < rb.top + pad || ra.top > rb.bottom - pad);
+  }
+
+  /* collect with fly-to-bin animation */
+  function collect(el) {
+    if (!alive.has(el)) return;
+
+    const rb = bin.getBoundingClientRect();
+    const bx = rb.left + rb.width / 2;
+    const by = rb.top + rb.height / 2;
+    const r = el.getBoundingClientRect();
+    const A = bounds();
+
+    // target position inside arena
+    const nx = bx - A.left - el.offsetWidth / 2;
+    const ny = by - A.top - el.offsetHeight / 2;
+
+    el.style.pointerEvents = "none";
+    el.style.transition = "left 0.6s ease, top 0.6s ease, transform 0.6s ease, opacity 0.6s ease";
+
+    requestAnimationFrame(() => {
+      el.style.left = nx + "px";
+      el.style.top = ny + "px";
+      el.style.transform = "scale(0.3) rotate(-25deg)";
+      el.style.opacity = "0";
+    });
+
+    sfxCatch.currentTime = 0;
+    sfxCatch.play().catch(() => {});
+    bin.classList.add("bin-pop");
+    setTimeout(() => bin.classList.remove("bin-pop"), 230);
+
+    // after animation finishes, remove
+    setTimeout(() => {
+      if (el.parentNode) el.parentNode.removeChild(el);
+      if (alive.has(el)) alive.delete(el);
+      recycledCount++;
+      updateRecycledDisplay();
+      checkLevelClear();
+    }, 650);
+  }
+
+  /* leveling */
+  function startLevel(n) {
+    removeAllTrash();
+    level = n;
+    levelEl.textContent = String(level);
+    levelTotal = baseTrashCount + (level - 1) * 2;
+    recycledCount = 0;
+    updateRecycledDisplay();
+    escapeRadius = clamp(120 - level * 3, 70, 120);
+    chaosEveryMs = clamp(8500 - level * 250, 5200, 9000);
+    setMessage(`Level ${level}: Clean ${levelTotal} pieces of trash.`);
+    createTrash(levelTotal);
+  }
+
+  function checkLevelClear() {
+    const left = Math.max(0, levelTotal - recycledCount);
+    if (left <= 0) {
+      setMessage('Level up! New trash incoming...');
+      setTimeout(()=> startLevel(level + 1), 700);
+    } else {
+      setMessage(`${left} left… keep cleaning!`);
+    }
+  }
+
+  /* chaos loop */
+  let last = performance.now();
+  function tick(now) {
+    const dt = now - last;
+    last = now;
+    chaosTimer += dt;
+
+    const A = bounds();
+    const mx = pointer.x, my = pointer.y;
+
+    alive.forEach(el => {
+      if (pointer.active && dragging?.el !== el) {
+        const r = el.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        const dx = cx - mx;
+        const dy = cy - my;
+        const dist = Math.hypot(dx, dy);
+        if (dist < escapeRadius) {
+          const k = (1 - dist / escapeRadius);
+          const ox = (dx / (dist || 1)) * fleeStrength * k * (1 + level * 0.12);
+          const oy = (dy / (dist || 1)) * fleeStrength * k * (1 + level * 0.12);
+          const nx = clamp((parseFloat(el.style.left) || 0) + ox, 0, A.width - el.offsetWidth);
+          const ny = clamp((parseFloat(el.style.top) || 0) + oy, 0, A.height - el.offsetHeight);
+          el.style.left = nx + 'px';
+          el.style.top  = ny + 'px';
+        }
+      }
+      if (Math.random() < wiggleChance) el.classList.toggle('wiggle');
+    });
+
+    if (chaosTimer > chaosEveryMs) {
+      chaosTimer = 0;
+      chaos();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function chaos() {
+    const spawn = randInt(1, 4); 
+    const A = bounds();
+    for (let i = 0; i < spawn; i++) {
+      const paw = document.createElement('div');
+      paw.className = 'paw';
+      paw.textContent = '🐾';
+      paw.style.left = `${rand(20, 80)}%`;
+      paw.style.top = `${rand(35, 75)}%`;
+      arena.appendChild(paw);
+      setTimeout(()=> paw.remove(), 2600 + rand(0,800));
+    }
+
+    alive.forEach(el => {
+      const nx = clamp((parseFloat(el.style.left) || 0) + rand(-80, 80), 0, A.width - el.offsetWidth);
+      const ny = clamp((parseFloat(el.style.top)  || 0) + rand(-50, 50),  0, A.height - el.offsetHeight);
+      el.style.left = nx + 'px';
+      el.style.top  = ny + 'px';
+      el.classList.add('wiggle');
+    });
+    setMessage('Chaos! The cat shuffled your trash 🐾');
+  }
+
+  /* pointer tracking */
+  const pointer = { x: 0, y: 0, active: false };
+  arena.addEventListener('pointermove', (e) => {
+    const A = bounds();
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+    pointer.active = (e.clientX >= A.left && e.clientX <= A.right && e.clientY >= A.top && e.clientY <= A.bottom);
+    onMove(e);
+  });
+  window.addEventListener('pointerup', onRelease);
+  window.addEventListener('blur', ()=> dragging = null);
+  arena.addEventListener('touchmove', (e)=> e.preventDefault(), { passive:false });
+
+    /* vacuum nearest trash to bin (C key) */
+  function vacuumNearestToBin() {
+    if (alive.size === 0) return;
+    const rb = bin.getBoundingClientRect();
+    const bx = rb.left + rb.width / 2;
+    const by = rb.top + rb.height / 2;
+
+    let best = null;
+    let bestD = Infinity;
+    alive.forEach(el => {
+      const r = el.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      const d = Math.hypot(cx - bx, cy - by);
+      if (d < bestD) { bestD = d; best = el; }
+    });
+
+    // Only collect if close enough to bin
+    const distanceThreshold = 120; // px radius around bin
+    if (best && bestD <= distanceThreshold) {
+      collect(best);
+    } else {
+      showTempMessage("Move trash closer to the bin to vacuum!", 1000);
+    }
+  }
+
+
+  /* temporary message helper */
+  let msgTimeout = null;
+  function showTempMessage(text, ms=1200) {
+    const prev = messageEl.textContent;
+    setMessage(text);
+    clearTimeout(msgTimeout);
+    msgTimeout = setTimeout(()=> setMessage(prev), ms);
+  }
+
+    /* single click: collect nearest trash if within radius */
+  arena.addEventListener('click', (e) => {
+    if (alive.size === 0) return;
+
+    let best = null;
+    let bestD = Infinity;
+    alive.forEach(el => {
+      const r = el.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      const d = Math.hypot(cx - e.clientX, cy - e.clientY);
+      if (d < bestD) {
+        bestD = d;
+        best = el;
+      }
+    });
+
+    const clickRadius = 80; // px tolerance around cursor
+    if (best && bestD <= clickRadius) {
+      collect(best);
+    }
+  });
+
+
+  /* boot */
+  setMessage('Click Start or press Space to begin. Drag trash into the bin. Press C for cheat.');
+  requestAnimationFrame((t) => { last = t; tick(t); });
+
+  window.__game = {
+    startLevel: startLevel,
+    createTrash: createTrash,
+    removeAllTrash: removeAllTrash,
+    getState: () => ({ level, levelTotal, recycledCount, aliveCount: alive.size })
+  };
+})();
+</script>
+
+</body>
+</html>
